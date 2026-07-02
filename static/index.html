@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ingestagram - AI Reel Knowledge Hub</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i data-lucide="brain-circuit" class="brand-icon"></i>
+                <h1>Ingestagram</h1>
+            </div>
+            
+            <div class="ingest-section" style="border-bottom: 1px solid var(--border-color); padding-bottom: 1.5rem; margin-bottom: -0.5rem;">
+                <h3>Gemini Settings</h3>
+                <p class="section-desc">Paste your Gemini API Key. It is saved securely in your browser's local storage.</p>
+                <div class="input-wrapper">
+                    <i data-lucide="key" class="input-icon"></i>
+                    <input type="password" id="gemini-api-key" placeholder="AI Studio Key (AI_KEY)...">
+                </div>
+            </div>
+            
+            <div class="ingest-section">
+                <h3>Ingest New Reel</h3>
+                <p class="section-desc">Paste an Instagram Reel URL to extract structured AI knowledge notes.</p>
+                <form id="ingest-form">
+                    <div class="input-wrapper">
+                        <i data-lucide="instagram" class="input-icon"></i>
+                        <input type="url" id="reel-url" placeholder="https://www.instagram.com/reel/..." required>
+                    </div>
+                    <div class="select-wrapper">
+                        <i data-lucide="cookie" class="input-icon"></i>
+                        <select id="cookies-browser">
+                            <option value="none">No Cookies (Public Reel)</option>
+                            <option value="cookies.txt">Use cookies.txt File</option>
+                            <option value="chrome">Use Chrome Cookies</option>
+                            <option value="safari">Use Safari Cookies</option>
+                            <option value="firefox">Use Firefox Cookies</option>
+                            <option value="edge">Use Edge Cookies</option>
+                        </select>
+                    </div>
+                    <button type="submit" id="ingest-btn">
+                        <span class="btn-text">Ingest & Analyze</span>
+                        <i data-lucide="zap"></i>
+                    </button>
+                </form>
+            </div>
+
+            <div class="ingest-section" style="border-top: 1px solid var(--border-color); padding-top: 1.5rem; margin-top: -0.5rem;">
+                <h3>Upload Reel Video</h3>
+                <p class="section-desc">Or upload a downloaded Reel video file (.mp4) directly.</p>
+                <form id="upload-form">
+                    <div class="file-drop-zone" id="drop-zone">
+                        <i data-lucide="upload-cloud" class="upload-icon" id="drop-zone-icon"></i>
+                        <span id="drop-zone-text">Click to choose or drag & drop</span>
+                        <input type="file" id="reel-file" accept="video/mp4,video/quicktime,video/*" style="display: none;">
+                    </div>
+                    <button type="submit" id="upload-btn" class="hidden" style="margin-top: 0.75rem; width: 100%;">
+                        <span class="btn-text">Analyze Uploaded Video</span>
+                        <i data-lucide="wand-2"></i>
+                    </button>
+                </form>
+            </div>
+
+
+            <div class="filter-section">
+                <h3>Categories</h3>
+                <div class="filter-list" id="category-filters">
+                    <button class="filter-btn active" data-category="all">
+                        <span class="filter-count">0</span>
+                        All Categories
+                    </button>
+                    <!-- Categories will be inserted here -->
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3>Popular Tags</h3>
+                <div class="tag-cloud" id="tag-cloud">
+                    <!-- Tags will be inserted here -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="search-bar-wrapper">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search insights, takeaways, titles or keywords...">
+                </div>
+                <div class="status-indicator">
+                    <span class="pulse-dot"></span>
+                    <span id="stats-summary">0 Notes Ingested</span>
+                </div>
+            </header>
+
+            <!-- Loading Overlay (during ingestion) -->
+            <div id="loading-overlay" class="hidden">
+                <div class="loader-content">
+                    <div class="loader-ring">
+                        <div></div><div></div><div></div><div></div>
+                    </div>
+                    <h2>Ingesting Knowledge...</h2>
+                    <p>Downloading Reel, extracting audio/video details, and compiling notes with Gemini 3.5 Flash.</p>
+                    <div class="progress-steps">
+                        <div class="step active" id="step-dl">
+                            <span class="step-dot"></span> Downloading video file...
+                        </div>
+                        <div class="step" id="step-ai">
+                            <span class="step-dot"></span> Transcribing & structuring notes...
+                        </div>
+                        <div class="step" id="step-db">
+                            <span class="step-dot"></span> Saving to database...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notes Grid -->
+            <section class="notes-section">
+                <div class="notes-grid" id="notes-grid">
+                    <!-- Cards will be dynamically rendered here -->
+                </div>
+                <!-- Empty State -->
+                <div id="empty-state" class="hidden">
+                    <i data-lucide="folder-open" class="empty-icon"></i>
+                    <h2>No Notes Found</h2>
+                    <p>Get started by pasting an Instagram Reel URL on the left panel.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Details Modal -->
+    <div id="details-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-container">
+            <header class="modal-header">
+                <div class="modal-meta-top">
+                    <span class="modal-category" id="modal-category">Technology</span>
+                    <div class="modal-actions-header">
+                        <a href="#" target="_blank" id="modal-source-link" class="action-icon-btn" title="View Original Reel">
+                            <i data-lucide="external-link"></i>
+                        </a>
+                        <button id="delete-note-btn" class="action-icon-btn danger" title="Delete Note">
+                            <i data-lucide="trash-2"></i>
+                        </button>
+                        <button id="close-modal-btn" class="action-icon-btn" title="Close">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </div>
+                </div>
+                <h2 id="modal-title" class="modal-title">Reel Title</h2>
+                <div class="modal-author-info">
+                    <span class="creator"><i data-lucide="user"></i> <span id="modal-uploader">creator</span></span>
+                    <span class="duration"><i data-lucide="clock"></i> <span id="modal-duration">0:00</span></span>
+                    <span class="date"><i data-lucide="calendar"></i> <span id="modal-date">Jul 1, 2026</span></span>
+                </div>
+            </header>
+            
+            <div class="modal-content">
+                <div class="modal-layout">
+                    <!-- Left main notes column -->
+                    <div class="modal-main-col">
+                        <section class="summary-box">
+                            <h4><i data-lucide="sparkles"></i> Executive Summary</h4>
+                            <p id="modal-summary">Summary text goes here.</p>
+                        </section>
+                        
+                        <section class="detailed-notes-section">
+                            <h4><i data-lucide="book-open"></i> Full Structured Note</h4>
+                            <div id="modal-ai-notes" class="markdown-body">
+                                <!-- Markdown rendered here -->
+                            </div>
+                        </section>
+                    </div>
+                    
+                    <!-- Right summary metadata column -->
+                    <div class="modal-side-col">
+                        <div class="sidebar-block image-block" id="modal-thumbnail-wrapper">
+                            <img id="modal-thumbnail" src="" alt="Thumbnail">
+                        </div>
+                        
+                        <div class="sidebar-block">
+                            <h4><i data-lucide="check-square"></i> Key Takeaways</h4>
+                            <ul id="modal-key-points" class="points-list">
+                                <!-- Bullet points -->
+                            </ul>
+                        </div>
+                        
+                        <div class="sidebar-block" id="modal-action-items-wrapper">
+                            <h4><i data-lucide="arrow-right-circle"></i> Action Items</h4>
+                            <ul id="modal-action-items" class="points-list checklist">
+                                <!-- Action items -->
+                            </ul>
+                        </div>
+
+                        <div class="sidebar-block" id="modal-code-wrapper">
+                            <h4><i data-lucide="terminal"></i> Code or Recipe</h4>
+                            <div id="modal-code" class="markdown-body small">
+                                <!-- Code or Recipe markdown -->
+                            </div>
+                        </div>
+
+                        <div class="sidebar-block">
+                            <h4>Tags</h4>
+                            <div class="modal-tags" id="modal-tags">
+                                <!-- Tags -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Marked Library for parsing Markdown -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- App Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
